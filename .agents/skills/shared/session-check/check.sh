@@ -88,7 +88,7 @@ g=$(skills_in "$HOME/.claude/skills" "$HOME/.agents/skills")
 p=$(skills_in .claude/skills .agents/skills)
 if [ -n "$p" ]; then
   clash=$(comm -12 <(echo "$g") <(echo "$p") | grep -v '^$' | tr '\n' ' ')
-  if [ -n "$clash" ]; then row "⚠️" "skills" "project copies hidden by globals: $clash" "run /project-setup here to remove them"
+  if [ -n "$clash" ]; then row "⚠️" "skills" "project copies hidden by globals: $clash" "review with /project-setup in a repo or /orca-workspace-setup at the Workspace root"
   else row "✅" "skills" "$(echo "$p" | grep -c .) project skills, no clash with globals" "-"; fi
 fi
 

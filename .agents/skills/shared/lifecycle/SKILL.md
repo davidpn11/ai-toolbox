@@ -11,6 +11,8 @@ The conductor for one feature. Each phase leaves documents in the feature folder
 
 Before stating what a skill does or skipping a step, read that skill: the summaries here are for orientation only.
 
+Use `orca-planner` at an Orca Workspace root with a **Repos** inventory. Use `planner` in a single repository. Keep that choice when resuming the feature.
+
 ## Start
 
 1. **Find or create the feature.** If `$ARGUMENTS` names an existing `docs/features/<slug>/`, load it. Otherwise write the objective as one paragraph (what, for whom, why now), propose a slug, and confirm both with the user. Create the folder lazily, with the first document (layout in the `doc-templates` skill).
@@ -21,8 +23,8 @@ Before stating what a skill does or skipping a step, read that skill: the summar
 | nothing, or open unknowns | Research | below |
 | research done, no `spec.md` | Planning | below |
 | `spec.md` draft | Planning | finish and approve the spec |
-| approved `spec.md`, no `plan.yaml` | Planning | `planner` |
-| `plan.yaml` with pending tasks | Implementation | `planner` (runs it) |
+| approved `spec.md`, no `plan.yaml` | Planning | selected planner |
+| `plan.yaml` with pending tasks | Implementation | selected planner |
 | every task completed | Close | below |
 
 The user can jump phases ("skip research, I know this code"). Say what the skipped phase would have checked, then go.
@@ -49,13 +51,13 @@ Goal: an approved spec and an approved plan. Run the steps that fit; skip what t
 3. **Grill.** Call the Skill tool with "grilling" and, in a separate call, with "domain-modeling". The briefs' open questions seed the first round. The interview writes `CONTEXT.md` terms and ADRs as decisions land. Questions only someone else can answer go to the `questionnaire` skill; questions that need something to react to go to `prototype`.
 4. **Shape the code.** When the feature adds or reshapes a module, call the Skill tool with "codebase-design": design it twice for anything load-bearing, and write a rationale page.
 5. **Spec.** Call the Skill tool with "spec". The user approves it.
-6. **Plan.** Call the Skill tool with "planner". The user approves the slice breakdown.
+6. **Plan.** Invoke the selected planner. The user approves the slice breakdown.
 
 Steps 1 and 2 can run back to back without the user; from step 3 on, the user is in the loop.
 
 ## Phase 3: Implementation
 
-Call the Skill tool with "planner". It runs `plan.yaml` wave by wave through its Children, runs `deep-review` over the result, and ends with a security wave. In a Project the Children are specialist subagents; in a Workspace (its `AGENTS.md` has a **Repos** section, from `project-setup`) they are Orca Workers, one per task in that repo's own worktree, with one PR per repo.
+Invoke the selected planner. It runs `plan.yaml` wave by wave through its Children, runs `deep-review` over the result, and ends with a security wave. In a Project the Children are specialist subagents; in a Workspace (its `AGENTS.md` has a **Repos** section, from `orca-workspace-setup`) they are Orca Workers, one per task in that repo's own worktree, with one PR per repo.
 
 ## Close
 

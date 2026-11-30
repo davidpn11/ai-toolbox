@@ -5,7 +5,7 @@ A portable library of AI agent skills and subagents for the whole development li
 Every skill has one **scope**:
 
 - **Global** skills (research, spike, grilling, review, ...) are stack-independent. Install them once per machine and use them anywhere.
-- **Project** skills (the planner, the build flow, stack specialists) are installed into a Project or Workspace by the `project-setup` wizard, which picks them from the code it finds.
+- **Project** skills (the planner, the build flow, stack specialists) are installed into a Project or Workspace by `project-setup` or `orca-workspace-setup`, which picks them from the code it finds.
 
 A name is never installed in both scopes: Claude Code prefers the global copy, so a project copy of the same name would be silently ignored ([ADR-003](research/ADR-003-global-vs-project-scope.md)). The full list lives in [CATALOG.md](.agents/skills/shared/project-setup/CATALOG.md).
 
@@ -15,7 +15,7 @@ A name is never installed in both scopes: Claude Code prefers the global copy, s
 | --- | --- |
 | **Project** | One git repo. |
 | **Workspace** | A plain folder that groups Projects so one Planner can change them together. Each repo inside is a clone from GitHub. In Orca it is a folder workspace, not a git repo, and it has no submodules. |
-| **Planner** | The parent agent (`planner` skill). It plans the feature, then starts Children and checks their work. |
+| **Planner** | The parent agent (`planner` in one repo or `orca-planner` in a Workspace). It plans the feature, then starts Children and checks their work. |
 | **Children** | What the Planner starts: subagents in a Project, Orca **Workers** in a Workspace. |
 | **Worker** | A one-task Orca agent (Claude or Codex) in its own worktree and branch. It commits; the Planner opens the PR. |
 
@@ -38,7 +38,7 @@ npx skills add davidpn11/ai-toolbox -g --agent claude-code --agent codex -y \
   --skill grilling --skill grill-with-docs --skill domain-modeling --skill questionnaire \
   --skill codebase-design --skill architecture-review --skill product-research --skill design-research \
   --skill deep-review --skill resolve-merge-conflicts --skill delegation --skill doc-templates \
-  --skill orchestration-frontier --skill session-check --skill opencode-session --skill project-setup
+  --skill orchestration-frontier --skill session-check --skill project-setup
 ```
 
 Global subagents for Claude Code (`scout` and `runner`, used by investigation, spike and session-check):
@@ -58,16 +58,21 @@ claude plugin install cost-guards@ai-toolbox
 
 Or, inside a session on Claude Code 2.1.275 or later: `/plugin install cost-guards --marketplace davidpn11/ai-toolbox`.
 
-For Orca, also make sure Orca's own skills are installed: `orca skills install`.
+For Orca, run `orca skills install` for its bundled guides. Install the toolbox’s Orca skills once per machine:
+
+```sh
+npx skills add davidpn11/ai-toolbox -g --agent claude-code --agent codex -y \
+  --skill orca-workspace-setup --skill orca-orchestration --skill orca-cleanup --skill opencode-session
+```
 
 **2. Per Project or Workspace:** open Claude or Codex in the folder and run
 
 ```
-/project-setup                       # this repo, or this Workspace
-/project-setup socials-portal crepe-cli socials-workspace   # a new Workspace for two repos
+/project-setup                       # one repository
+/orca-workspace-setup socials-workspace socials-portal crepe-cli   # a new Workspace for two repos
 ```
 
-It runs `session-check` first. Then it reads the code and the skills already installed, and shows one plan: what to install, what to remove (retired or shadowed copies), and what to keep. Nothing changes until you say yes. In a Workspace it also clones each repo from GitHub, registers the clones and the folder in Orca, and writes `AGENTS.md` with each repo's stack, verify commands and contracts.
+Both setup skills inventory the target and show the proposed changes. Workspace setup reuses or clones repos, registers them in Orca, and records the stack, verification commands and contracts in the root `AGENTS.md`.
 
 **Check a session any time:** `/session-check` prints what this session can run, reach and push (shell, network, git remotes, gh auth and repo permission, Orca, skill clashes), with a fix for each gap.
 
@@ -83,11 +88,11 @@ It runs `session-check` first. Then it reads the code and the skills already ins
    │
    └─ 3. Build ───── planner runs plan.yaml:
                        Project:   Children = specialist subagents, wave by wave
-                       Workspace: Children = Orca Workers, one repo each, one PR per repo
+                       Workspace: orca-planner runs Orca Workers, one repo each, one PR per repo
                      → deep-review → security wave
 ```
 
-Small, clear work skips straight to `/planner <request>`. Every phase writes into one feature folder, and the next phase reads it:
+Small, clear work skips straight to `/planner <request>` in a repo or `/orca-planner <request>` at the Workspace root. Every phase writes into one feature folder, and the next phase reads it:
 
 ```
 docs/features/<slug>/
@@ -98,7 +103,7 @@ CONTEXT.md        glossary (project-wide)
 docs/adr/         decisions (project-wide)
 ```
 
-Because the state lives in files, `/lifecycle <slug>` or `/planner <slug>` resumes in a fresh session from wherever the work stopped.
+Because the state lives in files, `/lifecycle <slug>` or the selected planner resumes in a fresh session from wherever the work stopped.
 
 **Cost mode.** `/orchestration-frontier` keeps the expensive model (Opus/Fable, Sol/Astra) on judgment and review for the rest of the session. Bounded work goes to the cheapest tier that fits: a subagent, or an Orca Worker when it needs the other model family or its own worktree. Model ids per tier live only in `delegation`.
 
@@ -127,13 +132,16 @@ Because the state lives in files, `/lifecycle <slug>` or `/planner <slug>` resum
 | `doc-templates` | Feature folder layout and templates (research, spike, briefs, ADR, spec, plan) |
 | `orchestration-frontier` | User-invoked cost mode: frontier model judges, cheap helpers work |
 | `session-check` | Preflight table: what this session can run, reach and push |
-| `project-setup` | Wizard: installs project skills into a Project or Workspace, Orca-aware |
+| `project-setup` | Set up skills and agents in one repository |
+
+Use `/orca-orchestration` for supervised workers, `/opencode-session` for a visible OpenCode child, and `/orca-cleanup` to preview stale children.
 
 ### Project
 
 | Skill | What it does | Installed when |
 |-------|--------------|----------------|
-| `planner` | Plans into `plan.yaml`, then runs it through Children; one PR per repo in a Workspace | always |
+| `planner` | Plan and run tasks through specialist subagents | Single repository |
+| `orca-planner` | Coordinate a Workspace plan with one PR per affected repo | Orca Workspace root |
 | `lifecycle` | Conductor: detects the phase from the feature folder and runs the next skill | always |
 | `spec` | Synthesizes the feature folder into one buildable spec | always |
 | `fe-engineer`, `ui-engineer` | Frontend and accessibility personas | a web UI framework |
@@ -151,6 +159,7 @@ Cheap work goes to cheap models; the user conversation and decisions stay on the
 | `scout` | global | `haiku` | Read-only fact-finding with `path:line` evidence |
 | `runner` | global | `haiku` | Runs tests, builds, scripts; reports output; never fixes |
 | `planner` | project | `inherit` | The parent agent. Run it as the main session (`claude --agent planner`); a subagent cannot start subagents |
+| `orca-planner` | workspace root | `inherit` | Coordinates workers across repos from the main session |
 | `fe-engineer`, `ui-engineer`, `be-js-engineer`, `be-rust-engineer`, `quality-engineer` | project | `sonnet` | One plan task each, preloading persona and reference skills |
 | `security-engineer` | project | `sonnet` | Read-only audit |
 
@@ -192,7 +201,9 @@ The guards save tokens on bulk reads and on helpers that would otherwise run on 
     ├── research/        research, investigation, spike, prototype, unslop
     ├── planning/        product-research, design-research, grilling, grill-with-docs,
     │                    domain-modeling, questionnaire, codebase-design,
-    │                    architecture-review, figma-design, spec, planner (+ RUN-PROJECT.md, RUN-WORKSPACE.md)
+    │                    architecture-review, figma-design, spec, planner
+    ├── orca/            orca-planner, orca-orchestration, orca-workspace-setup,
+    │                    opencode-session, orca-cleanup
     └── implementation/  the six personas, five reference skills (each SKILL.md plus references/),
                          deep-review, resolve-merge-conflicts
 research/                decisions and surveys about this repo (ADR-001, ADR-002, ADR-003)

@@ -1,6 +1,6 @@
 # Workspace AGENTS.md template
 
-Written by `project-setup` at the root of a Workspace. Facts only: the `planner` reads it to pick specialists, Workers and verify commands, and pastes each repo's section into its Workers' spec files, so keep every section short and true. The **Repos** heading is what tells the planner it is in a Workspace.
+Written by `orca-workspace-setup` at the root of a Workspace. Facts only: the `orca-planner` reads it to pick specialists, Workers and verify commands, and pastes each repo's section into its Workers' spec files, so keep every section short and true. The **Repos** heading is what tells the planner it is in a Workspace.
 
 ```markdown
 # <project name>
@@ -9,10 +9,10 @@ Orca Workspace for work across <repo A> and <repo B>. Each repo is a clone from 
 
 ## How to work here
 
-- Ask for a feature with `/planner <feature>` (bigger features: `/lifecycle <idea>`). Claude and Codex both plan here, with the same skills.
+- Ask for a feature with `/orca-planner <feature>` (bigger features: `/lifecycle <idea>`). Claude and Codex both plan here, with the same skills.
 - Feature documents go in `docs/features/<slug>/`, with worker spec files in `tasks/`.
 - Only Orca Workers edit repo code, each in its own worktree and branch, as a Child of this Workspace. In-session helpers are read-only. Never edit the clones directly.
-- Before planning, `git pull` in each clone so Workers branch from the merged base.
+- Check each clone’s current branch and local changes before updating its base.
 - One PR per repo, providers first; each PR links its siblings and states the merge order. Never merge.
 
 ## Repos

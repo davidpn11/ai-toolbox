@@ -31,7 +31,10 @@ The one list of every ai-toolbox skill and where it belongs. `project-setup` rea
 | `orchestration-frontier` | User-invoked: expensive model judges, cheap helpers work |
 | `session-check` | Preflight: what this session can run, reach and push |
 | `opencode-session` | Run opencode as a child Orca session, never headless |
-| `project-setup` | This wizard |
+| `project-setup` | Set up one repository |
+| `orca-workspace-setup` | Configure the Workspace root and its repositories |
+| `orca-orchestration` | Coordinate tiered Orca workers |
+| `orca-cleanup` | Preview and remove stale child workspaces |
 
 Global subagents (Claude Code, `~/.claude/agents/`): `scout`, `runner`.
 
@@ -43,7 +46,8 @@ Not from ai-toolbox but expected globally: Orca's bundled `orca-cli` and `orches
 
 | Skill | Install when | Subagent to copy |
 | --- | --- | --- |
-| `planner` | always | `planner` |
+| `planner` | single repo | `planner` |
+| `orca-planner` | Orca Workspace root | `orca-planner` |
 | `lifecycle` | always | |
 | `spec` | always | |
 | `fe-engineer` | `react`, `vue`, `svelte`, `next` or `vite` in any `package.json` | `fe-engineer` |
@@ -68,9 +72,8 @@ Remove these from any Project or Workspace that still has them; they were replac
 | Old | Now |
 | --- | --- |
 | `architect` (skill, `.claude/agents/architect.md`, or a prefixed copy such as `claude-architect.md`) | `planner` |
-| `orca-planner` | `planner` (Workspace mode) |
 | `code-review` (ai-toolbox or mattpocock) | `deep-review`, global |
-| `orca-project-setup` | `project-setup`, global |
+| `orca-project-setup` | `orca-workspace-setup`, global |
 | `grill-me`, `improve-codebase-architecture` (mattpocock) | `grilling`, `architecture-review`, global |
 | a project copy of any global skill above | the global one |
 

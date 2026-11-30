@@ -1,11 +1,11 @@
 # Run a plan in a Workspace
 
-Part of the `planner` skill, step **2. Run** in Workspace mode: several repos, and the Children are Orca Workers. You run at the Workspace root (Claude or Codex). Workers edit the code, each in its own worktree of its repo. Read-only helpers (`scout`, `runner`, or a general-purpose subagent on a cheap model) gather facts and run checks.
+Part of the `orca-planner` skill, step **2. Run** in Workspace mode: several repos, and the Children are Orca Workers. You run at the Workspace root (Claude or Codex). Workers edit the code, each in its own worktree of its repo. Read-only helpers (`scout`, `runner`, or a general-purpose subagent on a cheap model) gather facts and run checks.
 
 ## Before the first wave
 
 1. `AGENTS.md` **Repos** lists each repo: Orca repo id, path (normally a clone inside the Workspace), stack per path, verify commands, contracts.
-2. Load the `orchestration` skill (it ships with Orca) for the Worker protocol: starting Workers, `worker_done`, questions, decision gates.
+2. Follow the `orca-orchestration` skill for the Worker protocol.
 3. In each repo, `git fetch` and confirm the base branch is current with its GitHub remote. Workers branch from there.
 
 ## Execute
@@ -46,15 +46,8 @@ For each wave:
 
 2. **Start every ready task at once**, one Worker per task, as a Child of this Workspace:
 
-   ```bash
-   orca orchestration worker-start --spec-file <feature folder>/tasks/<task_id>.md \
-     --worktree new-child --repo id:<repo id from AGENTS.md> \
-     --name <slug>-<task_id> --agent <runtime> --model <id for the task's tier>
-   ```
+   Dispatch through `orca-orchestration` with the spec file, the repo ID from AGENTS.md, and a new child worktree. Before starting dependent work, ensure its base includes the verified commits from prerequisite tasks. Integrate sibling commits into one reviewed branch per repo before opening its PR.
 
-   The model id for each tier and runtime is in the `delegation` table. Never leave a Worker on the expensive default when its tier is `fast` or `standard`.
-
-   Never create worktrees by hand. A task that builds on an earlier task in the same repo starts from that task's branch (`--base-branch <branch>`). If a flag is rejected, check `orca orchestration worker-start --help`; the `orchestration` skill is the authority.
 3. **Wait** for `worker_done`; do not poll. Answer Worker questions with `orca orchestration reply`. Anything only the user can answer becomes a decision gate.
 4. **Check claims.** Have the `runner` run the task's verify commands in the Worker's worktree. A reported pass is not proof.
 5. **Act on the response contract** (`delegation`): `completed` and verified, mark it done in `plan.yaml`; `fixable`, add the failing output to the spec file and start it again, one tier up on the second failure; `transient`, start it again; `needs_replan`, replan and continue; `escalate` or three failed attempts, mark it blocked and ask the user.
