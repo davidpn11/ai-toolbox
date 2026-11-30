@@ -57,3 +57,5 @@ Standalone work with no feature (a one-off research question) goes to `docs/rese
 | [RATIONALE.md](RATIONALE.md) | `codebase-design` | `spec`, implementers |
 | [SPEC.md](SPEC.md) | `spec` | `planner`, `deep-review` (Spec axis) |
 | [PLAN.md](PLAN.md) | `planner` | `planner` (runs it) |
+
+Both planners use [PLAN-GUIDE.md](PLAN-GUIDE.md) for the specialist roster, slicing and review procedure.

@@ -29,7 +29,7 @@ If the project's `AGENTS.md` names an issue tracker for specs, also publish it t
 
 ## 5. Approve
 
-Relay the problem, the scope, the out-of-scope list, and the remaining risks. When the user approves, set the status to `approved`. The next step is the `planner` skill.
+Relay the problem, the scope, the out-of-scope list, and the remaining risks. When the user approves, set the status to `approved`. Continue with the planner selected for this target.
 
 ## Attribution
 
