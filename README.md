@@ -38,7 +38,7 @@ npx skills add davidpn11/ai-toolbox -g --agent claude-code --agent codex -y \
   --skill grilling --skill grill-with-docs --skill domain-modeling --skill questionnaire \
   --skill codebase-design --skill architecture-review --skill product-research --skill design-research \
   --skill deep-review --skill resolve-merge-conflicts --skill delegation --skill doc-templates \
-  --skill orchestration-frontier --skill session-check --skill project-setup
+  --skill orchestration-frontier --skill session-check --skill direct-voice --skill project-setup
 ```
 
 Global subagents for Claude Code (`scout` and `runner`, used by investigation, spike and session-check):
@@ -132,6 +132,7 @@ Because the state lives in files, `/lifecycle <slug>` or the selected planner re
 | `doc-templates` | Feature folder layout and templates (research, spike, briefs, ADR, spec, plan) |
 | `orchestration-frontier` | User-invoked cost mode: frontier model judges, cheap helpers work |
 | `session-check` | Preflight table: what this session can run, reach and push |
+| `direct-voice` | Session mode: short replies, verdict first, then the problem and ranked solutions |
 | `project-setup` | Set up skills and agents in one repository |
 
 Use `/orca-orchestration` for supervised workers, `/opencode-session` for a visible OpenCode child, and `/orca-cleanup` to preview stale children.
@@ -197,7 +198,7 @@ The guards save tokens on bulk reads and on helpers that would otherwise run on 
 ├── agents/              Claude Code subagents
 └── skills/
     ├── shared/          lifecycle, delegation, doc-templates, project-setup (+ CATALOG.md),
-    │                    session-check, orchestration-frontier
+    │                    session-check, orchestration-frontier, direct-voice
     ├── research/        research, investigation, spike, prototype, unslop
     ├── planning/        product-research, design-research, grilling, grill-with-docs,
     │                    domain-modeling, questionnaire, codebase-design,
